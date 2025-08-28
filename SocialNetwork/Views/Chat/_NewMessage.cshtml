@@ -1,0 +1,15 @@
+﻿@model MessageViewModel
+
+<form asp-action="NewMessage" method="post">
+    <input type="hidden" asp-for="@Model.ToWhomId" />
+    <div class="input-group">
+        <input type="text" asp-for="@Model.Text" class="form-control"
+               placeholder="Введите сообщение..." required>
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Отправить
+            </button>
+        </div>
+    </div>
+    <span asp-validation-for="@Model.Text" class="text-danger"></span>
+</form>

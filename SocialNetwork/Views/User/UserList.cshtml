@@ -1,0 +1,140 @@
+﻿@model SearchViewModel;
+
+@{
+    ViewData["Title"] = "Поиск пользователей";
+
+    var returnUrl = Url.Action("UserList", new { search = Model.SearchTerm, page = Model.Page, pageSize = Model.PageSize });
+}
+
+<div class="container mt-4">
+    <!-- Форма поиска -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form asp-action="Search" method="post" class="d-flex">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Поиск по имени, email или статусу..." name="search" value="@Model.SearchTerm">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Поиск
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Результаты поиска -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Найдено пользователей: @Model.TotalCount</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UserList.Any())
+                    {
+                        @foreach (var user in Model.UserList)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <img src="@user.Image" class="img-fluid rounded-circle" onerror="this.onerror=null; this.src='/images/no-photos.png';"
+                                                 alt="Аватар" style="width: 60px; height: 60px; object-fit: cover;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>@user.GetFullName()</h6>
+                                            <p class="text-muted mb-1">@user.Email</p>
+                                            <p class="mb-1"><strong>Статус:</strong> @user.Status</p>
+                                            <p class="mb-1"><strong>О себе:</strong> @user.About</p>
+                                        </div>
+                                        <div class="col-md-4 text-right">
+                                            <!-- ЗАМЕНИТЕ ЭТОТ БЛОК -->
+                                            @if (!user.IsFriendWithCurrent)
+                                            {
+                                                <form asp-action="AddFriend" asp-route-id="@user.Id" method="post">
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                        <i class="fas fa-user-plus"></i> Добавить в друзья
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success mb-2">
+                                                    <i class="fas fa-check"></i> Уже друзья
+                                                </span>
+
+                                                <a asp-controller="Chat" asp-action="Chat"
+                                                   asp-route-id="@user.Id" class="btn btn-outline-info btn-sm">
+                                                    <i class="fas fa-comments"></i> Чат
+                                                </a>
+                                            }
+
+                                            <a asp-action="Profile"
+                                               asp-route-id="@user.Id" asp-route-returnUrl="@returnUrl" class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-eye"></i> Профиль
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Пагинация (оставьте как есть) -->
+                        @if (Model.TotalPages > 1)
+                        {
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination">
+                                    <!-- Кнопка "Назад" -->
+                                    <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                                        <a class="page-link"
+                                           asp-action="UserList"
+                                           asp-route-search="@Model.SearchTerm"
+                                           asp-route-page="@Model.PreviousPage">
+                                            &laquo; Назад
+                                        </a>
+                                    </li>
+
+                                    <!-- Номера страниц -->
+                                    @for (int i = 1; i <= Model.TotalPages; i++)
+                                    {
+                                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                                            <a class="page-link"
+                                               asp-action="UserList"
+                                               asp-route-search="@Model.SearchTerm"
+                                               asp-route-page="@i">@i</a>
+                                        </li>
+                                    }
+
+                                    <!-- Кнопка "Вперед" -->
+                                    <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                                        <a class="page-link"
+                                           asp-action="UserList"
+                                           asp-route-search="@Model.SearchTerm"
+                                           asp-route-page="@Model.NextPage">
+                                            Вперед &raquo;
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+
+                            <!-- Информация о странице -->
+                            <div class="text-muted">
+                                Показано @((Model.Page - 1) * Model.PageSize + 1)-@(Math.Min(Model.Page * Model.PageSize, Model.TotalCount))
+                                из @Model.TotalCount результатов
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <p>Пользователи не найдены</p>
+                            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                            {
+                                <p>Попробуйте изменить поисковый запрос</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

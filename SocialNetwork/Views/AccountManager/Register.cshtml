@@ -1,0 +1,60 @@
+﻿@model RegisterViewModel
+
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Впервые с нами?</h4>
+                </div>
+                <div class="card-body">
+                    <partial name="/Views/AccountManager/_Register.cshtml" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script type="text/javascript">
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем значения из модели, если они есть
+            @if (Model?.Month.HasValue ?? false)
+            {
+                <text>
+                document.getElementById('ddlMonth').value = '@Model.Month.Value';
+                </text>
+            }
+
+            @if (Model?.Year.HasValue ?? false)
+            {
+                <text>
+                document.getElementById('ddlYear').value = '@Model.Year.Value';
+                </text>
+            }
+
+            // Заполняем дни если месяц и год уже выбраны
+            if (document.getElementById('ddlMonth').value && document.getElementById('ddlYear').value) {
+                populateDays();
+
+                @if (Model?.Date.HasValue ?? false)
+                {
+                    <text>
+                    setTimeout(function() {
+                        document.getElementById('ddlDay').value = '@Model.Date.Value';
+                    }, 100);
+                    </text>
+                }
+            }
+        });
+    </script>
+}

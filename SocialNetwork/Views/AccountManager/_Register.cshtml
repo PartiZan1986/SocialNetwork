@@ -1,0 +1,49 @@
+﻿@model RegisterViewModel
+
+<form class="frm" method="get" asp-controller="AccountManager" asp-action="ContinueRegister">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="mb-1">
+        <label class="form-label">Регистрация нового пользователя</label>
+        <input asp-for="FirstName" class="form-control" placeholder="Имя" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <input asp-for="LastName" class="form-control" placeholder="Фамилия" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-1">
+        <label class="form-label">Дата рождения</label>
+        <!-- Год -->
+        <select asp-for="Year" class="form-select date_control" id="ddlYear"
+                onchange="populateDays()">
+            <option value="">Год</option>
+            @for (int year = DateTime.Now.Year - 14; year >= DateTime.Now.Year - 100; year--)
+            {
+                <option value="@year">@year</option>
+            }
+        </select>
+        <span asp-validation-for="Year" class="text-danger"></span>
+    </div>
+    <div class="mb-1">
+        <!-- Месяц -->
+        <select asp-for="Month" class="form-select date_control" id="ddlMonth"
+                asp-items="Html.GetEnumSelectList<Months>()"
+                onchange="populateDays()">
+            <option value="">Месяц</option>
+        </select>
+        <span asp-validation-for="Month" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <!-- День -->
+        <select asp-for="Date" class="form-select date_control" id="ddlDay">
+            <option value="">День</option>
+        </select>
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div>
+        <button type="submit" class="btn btn-outline-primary">Продолжить регистрацию</button>
+    </div>
+</form>

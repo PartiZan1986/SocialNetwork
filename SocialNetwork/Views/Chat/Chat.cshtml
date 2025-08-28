@@ -1,0 +1,79 @@
+﻿@model ChatViewModel
+
+@{
+    ViewData["Title"] = $"Чат с {Model.ToWhom.GetFullName()}";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Чат с @Model.ToWhom.GetFullName()</h5>
+                    <a asp-action="MyPage" asp-controller="User" class="btn btn-sm btn-outline-secondary">← Назад к профилю</a>
+                </div>
+
+                <div class="card-body chat-body" style="max-height: 400px; overflow-y: auto;">
+                    @foreach (var message in Model.History)
+                    {
+                        <div class="message @(message.SenderId == Model.You.Id ? "message-sent" : "message-received")">
+                            <div class="message-header">
+                                <strong>@message.Sender.GetFullName()</strong>
+                                <small class="text-muted">@message.CreatedDate.ToString("dd.MM.yyyy HH:mm")</small>
+                            </div>
+                            <div class="message-text">@message.Text</div>
+                        </div>
+                    }
+
+                    @if (!Model.History.Any())
+                    {
+                        <div class="text-center text-muted">
+                            <p>Нет сообщений</p>
+                            <p>Начните общение первым!</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer">
+                    <partial name="_NewMessage" model="new MessageViewModel { ToWhomId = Model.ToWhom.Id }" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .chat-body {
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message-sent {
+            background-color: #007bff;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message-received {
+            background-color: #e9ecef;
+            color: #333;
+            margin-right: auto;
+        }
+
+        .message-header {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            word-wrap: break-word;
+        }
+    </style>
+}

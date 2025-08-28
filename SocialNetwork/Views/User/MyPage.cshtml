@@ -1,0 +1,128 @@
+﻿@model UserViewModel
+
+@{
+    ViewData["Title"] = "Моя страница";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Левая колонка - аватар и кнопки -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <img src="@Model?.User?.Image" class="img-fluid rounded-circle mb-3" onerror="this.onerror=null; this.src='/images/no-photos.png';"
+                         alt="Аватар" style="width: 200px; height: 200px; object-fit: cover;">
+
+                    <h4>@Model?.User.GetFullName()</h4>
+                    <p class="text-muted">@Model?.User.Status</p>
+
+                    <a asp-controller="User" asp-action="Edit" class="btn btn-primary btn-block">
+                        <i class="fas fa-edit"></i> Редактировать профиль
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - информация и друзья -->
+        <div class="col-md-8">
+            <!-- Информация о пользователе -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>О себе</h5>
+                </div>
+                <div class="card-body">
+                    <p>@Model?.User.About</p>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6>Контактная информация</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Email:</strong> @Model?.User.Email</li>
+                                <li><strong>Телефон:</strong> @Model?.User.PhoneNumber</li>
+                                <li><strong>Логин:</strong> @Model?.User.UserName</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Основная информация</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Имя:</strong> @Model?.User.FirstName</li>
+                                <li><strong>Фамилия:</strong> @Model?.User.LastName</li>
+                                <li><strong>Отчество:</strong> @Model?.User.MiddleName</li>
+                                @if (Model?.User.BirthDate.HasValue ?? false)
+                                {
+                                    <li><strong>Дата рождения:</strong> @Model.User.BirthDate.Value.ToString("dd.MM.yyyy")</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Список друзей -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Мои друзья (@Model?.Friends.Count)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model?.Friends.Count != 0)
+                    {
+                        <div class="row">
+                            @foreach (var user in Model!.Friends)
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <div class="text-center">
+                                        <img src="@user.Image" class="ava rounded-circle mb-2" onerror="this.onerror=null; this.src='/images/no-photos.png';"
+                                             alt="Аватар" style="width: 80px; height: 80px; object-fit: cover;">
+                                        <div class="mb-2">
+                                            <strong>@user.GetFullName()</strong>
+                                        </div>
+                                        <small class="text-muted d-block">@user.UserName</small>
+                                        <div class="mb-2">
+                                            <a asp-controller="Chat" asp-action="Chat"
+                                               asp-route-id="@user.Id" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-comments"></i> Чат
+                                            </a>
+                                        </div>
+                                        <form asp-controller="User" asp-action="DeleteFriend" asp-route-id="@user.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-user-times"></i> Удалить
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <p>У вас пока нет друзей.</p>
+                            <p>Найдите друзей через <a asp-controller="User" asp-action="UserList">поиск</a></p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .ava {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border: 3px solid #f8f9fa;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .friend-card {
+            transition: transform 0.2s ease;
+        }
+
+            .friend-card:hover {
+                transform: translateY(-2px);
+            }
+    </style>
+}

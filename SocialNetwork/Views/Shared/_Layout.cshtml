@@ -1,0 +1,94 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<User> SignInManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SocialNetwork</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/main-page.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16x16.png">
+    <link rel="manifest" href="~/site.webmanifest">
+</head>
+<body class="background-main">
+    <header class="border-bottom header background-white">
+        <div class="container">
+            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+                <div class="container">
+                    @if (SignInManager != null)
+                    {
+                        <a class="navbar-brand" asp-area=""
+                           asp-controller="@(SignInManager.IsSignedIn(User) ? "User" : "Home")"
+                           asp-action="@(SignInManager.IsSignedIn(User) ? "MyPage" : "Index")">
+                            SocialNetwork
+                        </a>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <ul class="navbar-nav ms-auto">
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="User" asp-action="MyPage">
+                                        <i class="fas fa-user"></i> Мой профиль
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="User" asp-action="UserList">
+                                        <i class="fas fa-search"></i> Поиск друзей
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <form asp-controller="AccountManager" asp-action="Logout" method="post">
+                                        <button type="submit" class="nav-link btn btn-link">
+                                            <i class="fas fa-sign-out-alt"></i> Выйти
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <ul class="navbar-nav ms-auto">
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="AccountManager" asp-action="Login">
+                                        <i class="fas fa-sign-in-alt"></i> Войти
+                                    </a>
+                                </li>
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                            SocialNetwork
+                        </a>
+                    }
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container background-main">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; @(DateTime.Now.Year) - SocialNetwork - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

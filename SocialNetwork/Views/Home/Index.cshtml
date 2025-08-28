@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="row">
+    <div class="side">
+        <div class="center">
+            <h2>Пользуйтесь нашей самой крутой соцсетью!</h2>
+            <h3>Регистрируйтесь всего за 2 минуты, делитесь мыслями, находите новых друзей.</h3>
+        </div>
+        <img class="main-img" src="~/images/husky.png" />
+    </div>
+
+    <div class="main">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#login">Войти</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#registration">Регистрация</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body text-left">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="login">
+                        <div class="block-reg background-white">
+                            <h4 class="center">Добро пожаловать!</h4>
+                            <partial name="/Views/AccountManager/_Login.cshtml" />
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="registration">
+                        <div class="block-reg background-white">
+                            <h4 class="center">Впервые с нами?</h4>
+                            <partial name="/Views/AccountManager/_Register.cshtml" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
